@@ -86,10 +86,6 @@ def _apply_drying_process(mass, current_moisture, process_config):
             mass, current_moisture, process_config['drying_method_2']
         )
     
-    # Final secondary shredding loss (if applicable)
-    if "Secondary Shredding" in process_config.get('process_flow', []):
-        mass *= (1 - PROCESS_LOSSES['secondary_shredding'])
-    
     return mass, current_moisture
 
 def _apply_single_drying_step(mass, current_moisture, drying_method):
@@ -153,7 +149,7 @@ def _calculate_co2_emissions(results, output_mass):
     }
 
 def _calculate_srf_classification(results, effective_moisture, contaminants):
-    """Calculate SRF classification according to EN 15359"""
+    """Calculate SRF classification according to EN ISO 21640 (formerly EN 15359)"""
     # Calculate Net Calorific Value (NCV)
     ncv = round((results['hhv'] * (1 - effective_moisture/100) - 2.443 * (effective_moisture/100)) * 0.95, 2)
     if ncv < 0:
