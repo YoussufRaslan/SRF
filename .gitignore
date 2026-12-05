@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.pytest_cache/
+.streamlit/secrets.toml
+SRF_Report_*.pdf
+*.egg-info/
+.DS_Store
+Thumbs.db
