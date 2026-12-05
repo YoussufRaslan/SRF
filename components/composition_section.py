@@ -64,6 +64,7 @@ def render_composition_section():
             if total_percentage > 0 and abs(total_percentage - 100.0) > 0.01:
                 st.button(
                     "✨ Normalize to 100%",
+                    key="btn_normalize",
                     on_click=apply_normalization_callback,
                     type="primary",
                     width="stretch",

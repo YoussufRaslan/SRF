@@ -32,12 +32,14 @@ def render_report_section(
         with col_gen:
             generate_clicked = st.button(
                 "🖨 Generate PDF Report",
+                key="btn_generate_pdf",
                 type="primary",
                 width="stretch",
             )
         with col_reset:
             st.button(
                 "🧹 Reset All Inputs",
+                key="btn_reset_all",
                 on_click=reset_session_state,
                 width="stretch",
             )

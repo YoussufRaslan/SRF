@@ -187,5 +187,33 @@ def test_apptest_calculator_flows():
     assert at.session_state["input_mass"] == 0.0
     assert at.session_state["initial_moisture"] == 25.0
     assert at.session_state["include_secondary_shredding"] is False
+    assert at.session_state["drying_method_1"] == "Rotary Drum"
+    assert at.session_state["drying_method_2"] is None
     assert all(at.session_state[f"comp_{k}"] == 0.0 for k in DEFAULT_COMPOSITION)
     assert "generated_pdf" not in at.session_state
+
+    # Normalize arbitrary non-preset inputs (Plastic=20, Textiles=30 -> 40/60)
+    plastic_input = next(n for n in at.number_input if "Plastic" in n.label)
+    plastic_input.set_value(20.0).run()
+    textiles_input = next(n for n in at.number_input if "Textiles" in n.label)
+    textiles_input.set_value(30.0).run()
+    norm_btn = next(b for b in at.button if "Normalize to 100%" in b.label)
+    norm_btn.click().run()
+    assert len(at.exception) == 0
+    assert at.session_state["comp_Plastic"] == pytest.approx(40.0, abs=0.01)
+    assert at.session_state["comp_Textiles"] == pytest.approx(60.0, abs=0.01)
+    assert sum(at.session_state["composition"].values()) == pytest.approx(100.0, abs=0.01)
+
+    # Change drying method and contaminant, then reset again
+    dry_select = next(s for s in at.selectbox if "Primary Drying Method" in s.label)
+    dry_select.set_value("Belt Dryer").run()
+    cl_input = next(n for n in at.number_input if "Chlorine" in n.label)
+    cl_input.set_value(0.8).run()
+    reset_btn = next(b for b in at.button if "Reset All Inputs" in b.label)
+    reset_btn.click().run()
+    assert len(at.exception) == 0
+    assert at.session_state["drying_method_1"] == "Rotary Drum"
+    assert at.session_state["drying_method_2"] is None
+    assert at.session_state["cont_Chlorine"] == 0.0
+    assert at.session_state["input_mass"] == 0.0
+    assert all(at.session_state[f"comp_{k}"] == 0.0 for k in DEFAULT_COMPOSITION)

@@ -32,6 +32,7 @@ def render_input_section():
             with p_col2:
                 st.button(
                     "📋 Load Typical Preset",
+                    key="btn_load_preset",
                     on_click=apply_waste_preset_callback,
                     help=f"Populate typical component percentages and moisture for {waste_type} waste",
                     width="stretch",

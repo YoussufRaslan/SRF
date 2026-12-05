@@ -2,6 +2,7 @@ import streamlit as st
 from config.constants import (
     DEFAULT_COMPOSITION,
     DEFAULT_CONTAMINANTS,
+    DRYING_METHODS,
     WASTE_TYPE_PRESETS,
 )
 from utils.helpers import normalize_composition
@@ -12,6 +13,33 @@ def get_min_moisture(organic_pct: float) -> float:
     if organic_pct > 0:
         return round(min(0.7 * float(organic_pct), 50.0), 1)
     return 0.0
+
+
+def _sync_drying_keys_for_moisture(moisture: float):
+    """Ensure drying_method_1 and drying_method_2 match the given moisture level."""
+    if moisture < 20:
+        st.session_state["drying_method_1"] = "Rotary Drum"
+        st.session_state["drying_method_2"] = None
+        return
+
+    applicable_1 = [
+        method
+        for method, details in DRYING_METHODS.items()
+        if details["applicable_moisture"][0] <= moisture <= details["applicable_moisture"][1]
+    ]
+    if applicable_1 and st.session_state.get("drying_method_1") not in applicable_1:
+        st.session_state["drying_method_1"] = applicable_1[0]
+
+    selected_1 = st.session_state.get("drying_method_1")
+    if selected_1 in DRYING_METHODS:
+        intermediate = DRYING_METHODS[selected_1]["output_moisture"]
+        applicable_2 = [
+            method
+            for method, details in DRYING_METHODS.items()
+            if details["applicable_moisture"][0] <= intermediate <= details["applicable_moisture"][1]
+        ]
+        if st.session_state.get("drying_method_2") not in [None] + applicable_2:
+            st.session_state["drying_method_2"] = None
 
 
 def initialize_session_state():
@@ -28,6 +56,8 @@ def initialize_session_state():
         "initial_moisture": 25.0,
         "include_secondary_shredding": False,
         "shred_type": "Fine (<50mm)",
+        "drying_method_1": "Rotary Drum",
+        "drying_method_2": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -54,6 +84,8 @@ def reset_session_state():
     st.session_state["initial_moisture"] = 25.0
     st.session_state["include_secondary_shredding"] = False
     st.session_state["shred_type"] = "Fine (<50mm)"
+    st.session_state["drying_method_1"] = "Rotary Drum"
+    st.session_state["drying_method_2"] = None
 
     for component in DEFAULT_COMPOSITION:
         st.session_state[f"comp_{component}"] = 0.0
@@ -61,14 +93,14 @@ def reset_session_state():
     for cont_key in DEFAULT_CONTAMINANTS:
         st.session_state[f"cont_{cont_key}"] = 0.0
 
-    for transient_key in ("drying_method_1", "drying_method_2", "co2_avoided", "generated_pdf"):
+    for transient_key in ("co2_avoided", "generated_pdf"):
         st.session_state.pop(transient_key, None)
 
 
 def apply_normalization_callback():
     """Normalize component percentages to 100.00% before widgets re-instantiate."""
     current = {
-        component: float(st.session_state.get(f"comp_{component}", st.session_state.composition.get(component, 0.0)))
+        component: float(st.session_state[f"comp_{component}"])
         for component in DEFAULT_COMPOSITION
     }
     normalized = normalize_composition(current)
@@ -78,7 +110,9 @@ def apply_normalization_callback():
 
     min_moisture = get_min_moisture(normalized.get("Organic Waste", 0.0))
     current_moisture = float(st.session_state.get("initial_moisture", 25.0))
-    st.session_state["initial_moisture"] = max(min_moisture, min(85.0, current_moisture))
+    clamped_moisture = max(min_moisture, min(85.0, current_moisture))
+    st.session_state["initial_moisture"] = clamped_moisture
+    _sync_drying_keys_for_moisture(clamped_moisture)
     st.session_state.pop("generated_pdf", None)
 
 
@@ -95,5 +129,7 @@ def apply_waste_preset_callback():
         st.session_state[f"comp_{component}"] = float(value)
 
     min_moisture = get_min_moisture(comp.get("Organic Waste", 0.0))
-    st.session_state["initial_moisture"] = max(min_moisture, float(preset["moisture"]))
+    new_moisture = max(min_moisture, float(preset["moisture"]))
+    st.session_state["initial_moisture"] = new_moisture
+    _sync_drying_keys_for_moisture(new_moisture)
     st.session_state.pop("generated_pdf", None)
