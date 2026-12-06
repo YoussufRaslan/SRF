@@ -1,7 +1,6 @@
 import datetime
 import io
 
-import matplotlib.pyplot as plt
 import streamlit as st
 from fpdf import FPDF, XPos, YPos
 
@@ -203,6 +202,8 @@ def _add_composition_chart(pdf: FPDF, composition: dict):
     if fig is None:
         return
 
+    import matplotlib.pyplot as plt
+
     buf = io.BytesIO()
     try:
         fig.savefig(buf, format="png", bbox_inches="tight", dpi=150)
@@ -301,6 +302,8 @@ def _add_process_configuration_section(pdf: FPDF, process_config: dict):
 
 def _add_process_flow_diagram(pdf: FPDF, process_flow: list[str]):
     """Add in-memory process flow diagram to PDF."""
+    import matplotlib.pyplot as plt
+
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 8, "Process Flow Diagram:", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
