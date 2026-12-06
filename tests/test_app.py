@@ -217,3 +217,28 @@ def test_apptest_calculator_flows():
     assert at.session_state["cont_Chlorine"] == 0.0
     assert at.session_state["input_mass"] == 0.0
     assert all(at.session_state[f"comp_{k}"] == 0.0 for k in DEFAULT_COMPOSITION)
+
+
+def test_home_lazy_startup_imports_and_chart():
+    """Home.py should not eagerly import utils.helpers or views at module import time."""
+    import ast
+    import matplotlib.pyplot as plt
+    from utils.helpers import create_composition_chart
+
+    home_source = (Path(__file__).resolve().parent.parent / "Home.py").read_text(encoding="utf-8")
+    tree = ast.parse(home_source)
+    top_level_imports = []
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom) and node.module:
+            top_level_imports.append(node.module)
+        elif isinstance(node, ast.Import):
+            top_level_imports.extend(alias.name for alias in node.names)
+
+    assert "utils.helpers" not in top_level_imports
+    assert "views.calculator" not in top_level_imports
+    assert "views.about" not in top_level_imports
+
+    assert create_composition_chart(DEFAULT_COMPOSITION.copy()) is None
+    fig = create_composition_chart({**DEFAULT_COMPOSITION, "Plastic": 100.0})
+    assert fig is not None
+    plt.close(fig)

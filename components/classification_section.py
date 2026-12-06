@@ -1,4 +1,3 @@
-import matplotlib.pyplot as plt
 import streamlit as st
 
 from config.constants import CLASS_COLORS
@@ -73,6 +72,8 @@ def render_classification_section(results: dict):
 
 def _create_classification_chart(class_data: dict, dark_mode: bool = False):
     """Create and display the theme-aware classification chart."""
+    import matplotlib.pyplot as plt
+
     text_color = "#e2e8f0" if dark_mode else "#1e293b"
     grid_color = "#475569" if dark_mode else "#cbd5e1"
     edge_color = "#e2e8f0" if dark_mode else "#1e293b"

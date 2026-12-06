@@ -1,7 +1,6 @@
 import base64
 from html import escape
 from pathlib import Path
-import matplotlib.pyplot as plt
 import streamlit as st
 
 from config.constants import COMPONENT_COLORS, COMPONENT_SHORT_NAMES, EMOJIS
@@ -58,6 +57,8 @@ def create_composition_chart(
     non_zero = {k: v for k, v in composition.items() if v > 0}
     if not non_zero:
         return None
+
+    import matplotlib.pyplot as plt
 
     use_dark = dark_mode and not for_pdf
     edge_color = "#0e1117" if use_dark else "#ffffff"

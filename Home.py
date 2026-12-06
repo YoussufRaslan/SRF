@@ -1,12 +1,33 @@
 # Copyright (c) 2025 Youssef Raslan. All rights reserved.
 # Unauthorized use, reproduction, or distribution is strictly prohibited.
 
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+elif sys.path[0] != str(ROOT_DIR):
+    sys.path.remove(str(ROOT_DIR))
+    sys.path.insert(0, str(ROOT_DIR))
+
 import streamlit as st
 
 from config.constants import LOGO_PATH
-from utils.helpers import resolve_asset_path
-from views.about import render_about_page
-from views.calculator import render_calculator_page
+
+
+def _calculator_page():
+    """Lazily import and render the main SRF calculator page."""
+    from views.calculator import render_calculator_page
+
+    render_calculator_page()
+
+
+def _about_page():
+    """Lazily import and render the About EcoFuel Pro page."""
+    from views.about import render_about_page
+
+    render_about_page()
 
 
 def main():
@@ -42,15 +63,15 @@ def main():
         unsafe_allow_html=True,
     )
 
-    logo_path = resolve_asset_path(LOGO_PATH)
+    logo_path = ROOT_DIR / LOGO_PATH
     if logo_path.exists():
         st.logo(str(logo_path), size="large")
 
     pg = st.navigation(
         [
-            st.Page(render_calculator_page, title="Calculator", icon="♻️", default=True),
+            st.Page(_calculator_page, title="Calculator", icon="♻️", default=True),
             st.Page(
-                render_about_page,
+                _about_page,
                 title="About the App",
                 icon="ℹ️",
                 url_path="About_the_app",

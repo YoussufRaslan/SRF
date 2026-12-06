@@ -1,4 +1,3 @@
-import matplotlib.pyplot as plt
 import streamlit as st
 
 from config.constants import EMOJIS
@@ -75,6 +74,8 @@ def render_composition_section():
                 dark_mode=is_dark_theme(),
             )
             if chart:
+                import matplotlib.pyplot as plt
+
                 st.pyplot(chart, clear_figure=True)
                 plt.close(chart)
             else:
